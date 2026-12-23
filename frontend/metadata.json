@@ -1,0 +1,6 @@
+{
+  "name": "QUANTUMSHIELD – BB84 Quantum Key Distribution Simulator",
+  "description": "Educational interactive frontend for a beginner 1M1B Quantum Computing internship project exploring the BB84 QKD protocol, designed to connect to a genuine Python and Qiskit backend.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
