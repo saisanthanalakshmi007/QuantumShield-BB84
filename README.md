@@ -2,11 +2,14 @@
 
 ## BB84 Quantum Key Distribution Simulator
 
-**Developed by:** Sai Santhana Lakshmi S.  
+**Developed by:** Sai Santhana Lakshmi S.
+**Institution:** Easwari Engineering College
 **Internship:** 1M1B Quantum Computing Virtual Internship
 
-🌐 **Live Demo:** https://quantum-shield-bb-84.vercel.app  
-💻 **GitHub Repository:** https://github.com/saisanthanalakshmi007/QuantumShield-BB84
+🌐 **Live Application:** [https://quantum-shield-bb-84.vercel.app](https://quantum-shield-bb-84.vercel.app)
+💻 **GitHub Repository:** [https://github.com/saisanthanalakshmi007/QuantumShield-BB84](https://github.com/saisanthanalakshmi007/QuantumShield-BB84)
+⚙️ **Backend API:** [https://quantumshield-backend-eu1t.onrender.com](https://quantumshield-backend-eu1t.onrender.com)
+🩺 **Backend Health Check:** [https://quantumshield-backend-eu1t.onrender.com/api/health](https://quantumshield-backend-eu1t.onrender.com/api/health)
 
 ---
 
@@ -16,7 +19,9 @@ QUANTUMSHIELD is an educational quantum computing application that demonstrates 
 
 The project combines an interactive React frontend with a Python FastAPI backend powered by IBM Qiskit and Qiskit Aer. It allows users to explore quantum state preparation, measurement bases, eavesdropping attacks, quantum circuits and Quantum Bit Error Rate (QBER).
 
-The application executes genuine BB84 quantum circuit simulations through a Python backend rather than presenting JavaScript-generated results as experimental quantum measurements.
+The application executes BB84 quantum circuit simulations through a Python Qiskit backend rather than presenting JavaScript-generated results as experimental quantum measurements.
+
+The frontend and backend are independently deployed, making the application accessible through a public website without requiring users to install the development environment.
 
 ## Project Objectives
 
@@ -30,12 +35,14 @@ The application executes genuine BB84 quantum circuit simulations through a Pyth
 ## Technologies Used
 
 ### Frontend
+
 - React
 - TypeScript
 - Tailwind CSS
 - Vite
 
 ### Backend
+
 - Python
 - FastAPI
 - Uvicorn
@@ -44,9 +51,12 @@ The application executes genuine BB84 quantum circuit simulations through a Pyth
 - Pydantic
 
 ### Development and Deployment
+
+- Google AI Studio Build Mode
 - Google Colab
 - GitHub
-- Vercel
+- Vercel – Frontend Hosting
+- Render – Backend Hosting
 
 ## BB84 Protocol Implementation
 
@@ -69,7 +79,7 @@ For an ideal BB84 intercept-resend model, the expected QBER is approximately 25%
 
 The theoretical relationship for an ideal noiseless channel is:
 
-**QBER = 0.25 × p_eve**
+**Expected QBER ≈ 0.25 × p_eve**
 
 where `p_eve` represents the fraction of intercepted quantum states.
 
@@ -80,12 +90,12 @@ The project includes 25 Qiskit simulation runs across five Eve interception sett
 ### Average Experimental QBER
 
 | Eve Interception Rate | Average QBER |
-|---|---:|
-| 0% | 0.000% |
-| 25% | 6.982% |
-| 50% | 11.700% |
-| 75% | 17.696% |
-| 100% | 23.962% |
+| --------------------- | -----------: |
+| 0%                    |       0.000% |
+| 25%                   |       6.982% |
+| 50%                   |      11.700% |
+| 75%                   |      17.696% |
+| 100%                  |      23.962% |
 
 The results show an increasing average QBER as Eve's interception rate increases.
 
@@ -95,10 +105,10 @@ The theoretical full-interception expectation is approximately 25%. Small differ
 
 Two additional live backend demonstrations were successfully executed through the deployed application:
 
-| Run ID | Qubits | Eve Interception | Measured QBER |
-|---|---:|---:|---:|
-| QS-48650482 | 32 | 100% | 14.29% |
-| QS-18CFF6FA | 32 | 0% | 0.00% |
+| Run ID      | Qubits | Eve Interception | Measured QBER |
+| ----------- | -----: | ---------------: | ------------: |
+| QS-48650482 |     32 |             100% |        14.29% |
+| QS-18CFF6FA |     32 |               0% |         0.00% |
 
 These individual demonstrations are separate from the 25-run experiment dataset above.
 
@@ -116,23 +126,79 @@ These individual demonstrations are separate from the 25-run experiment dataset 
 - Live simulation execution and experiment history.
 - Experimental CSV datasets and QBER visualization.
 - Project documentation and Qiskit code reference.
+- Automatic backend URL configuration.
+- Automatic backend health checking.
+- Publicly accessible frontend and backend deployment.
 
 ## Project Architecture
 
-The system follows a decoupled frontend-backend architecture.
+The application follows a decoupled frontend-backend architecture.
 
-**1. React Frontend**
+**1. React Frontend – Vercel**
+
 - Displays educational content, interactive circuit diagrams and QBER visualizations.
 - Sends simulation requests to the backend through REST API endpoints.
+- Automatically uses the deployed Render backend URL.
+- Provides backend connection status and manual URL configuration.
 
-**2. FastAPI Backend**
+**2. FastAPI Backend – Render**
+
 - Exposes API endpoints for health checks and BB84 simulations.
 - Validates incoming requests and returns simulation results.
+- Handles simulation requests from the public frontend.
 
 **3. Qiskit Simulation Engine**
+
 - Constructs and executes quantum circuits.
 - Models Alice's state preparation, Bob's measurement and Eve's intercept-resend attack.
 - Uses Qiskit AerSimulator to execute quantum circuit simulations.
+
+### Deployment Architecture
+
+```text
+                 USER / MENTOR
+                       |
+                       v
+             VERCEL FRONTEND
+       quantum-shield-bb-84.vercel.app
+                       |
+                       | REST API Requests
+                       v
+             RENDER BACKEND
+       quantumshield-backend-eu1t
+                       |
+                       v
+             FASTAPI APPLICATION
+                       |
+                       v
+              QISKIT AER
+                       |
+                       v
+              BB84 SIMULATION
+                       |
+                       v
+             SIMULATION RESULTS
+                       |
+                       v
+              FRONTEND DISPLAY
+```
+
+## Live Application Access and Evaluation
+
+The application is publicly accessible through the Vercel deployment.
+
+**Steps to evaluate QUANTUMSHIELD:**
+
+1. Open [https://quantum-shield-bb-84.vercel.app](https://quantum-shield-bb-84.vercel.app).
+2. Navigate through the available project sections.
+3. Open the Backend API section if you want to inspect the connection settings.
+4. The deployed Render backend URL is configured as the default.
+5. The application automatically performs a backend health check and displays the connection status.
+6. Once connected, run a BB84 simulation and explore the resulting measurements and QBER analysis.
+
+No local Python installation, Google Colab session or manual backend URL configuration is required for normal use.
+
+**Note:** The Render free-tier service may sleep after periods of inactivity. Its first request after sleeping can take additional time while the service wakes up.
 
 ## Project Structure
 
@@ -140,6 +206,7 @@ The system follows a decoupled frontend-backend architecture.
 QuantumShield-BB84/
 │
 ├── frontend/
+│   ├── public/
 │   ├── src/
 │   │   ├── assets/
 │   │   ├── components/
@@ -153,13 +220,14 @@ QuantumShield-BB84/
 │   └── vite.config.ts
 │
 ├── bb84_qiskit_backend.py
+├── requirements.txt
 ├── quantumshield_all_experiments.csv
 ├── quantumshield_average_results.csv
 ├── quantumshield_average_qber.png
 └── README.md
 ```
 
-## Installation and Execution
+## Installation and Local Execution
 
 ### Prerequisites
 
@@ -177,10 +245,10 @@ cd QuantumShield-BB84
 
 ### 2. Set Up the Python Backend
 
-Install the required dependencies:
+Install the dependencies:
 
 ```bash
-pip install fastapi uvicorn qiskit qiskit-aer pydantic
+pip install -r requirements.txt
 ```
 
 Start the backend server:
@@ -193,6 +261,12 @@ The backend will be available at:
 
 ```text
 http://127.0.0.1:8000
+```
+
+Health check:
+
+```text
+http://127.0.0.1:8000/api/health
 ```
 
 ### 3. Set Up the Frontend
@@ -219,9 +293,9 @@ Open the local URL displayed by Vite in your browser.
 
 ### 4. Connect the Backend
 
-Use the application's Backend API panel to configure the backend base URL and select **Test Health**.
+For local development, use the application's Backend API panel to configure the local backend URL and select **Test Health**.
 
-After a successful health check, BB84 simulation requests can be executed through the application.
+For the deployed application, the Render backend URL is configured as the default.
 
 ## Learning Outcomes
 
@@ -236,6 +310,8 @@ Through this project, the following concepts are explored:
 - Intercept-resend eavesdropping.
 - Quantum Bit Error Rate analysis.
 - Practical use of Qiskit and Qiskit Aer.
+- Integration of a quantum simulation backend with a web application.
+- Public deployment of frontend and backend services.
 
 ## Limitations
 
@@ -266,8 +342,8 @@ Through this project, the following concepts are explored:
 
 ---
 
-**Project Author:** Sai Santhana Lakshmi S.  
-**Institution:** Easwari Engineering College  
+**Project Author:** Sai Santhana Lakshmi S.
+**Institution:** Easwari Engineering College
 **Internship:** 1M1B Quantum Computing Virtual Internship
 
 *QUANTUMSHIELD – Exploring Quantum Computing for Secure Communication.*
