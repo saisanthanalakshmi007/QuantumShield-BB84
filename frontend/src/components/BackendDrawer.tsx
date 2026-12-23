@@ -1,9 +1,12 @@
-import { useState } from 'react';
-import { X, Server, Download, CheckCircle2, AlertCircle, Play } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { X, Server, Download, CheckCircle2, AlertCircle, Play, Loader2 } from 'lucide-react';
 import {
+  DEFAULT_QISKIT_BACKEND_URL,
   checkQiskitBackendHealth,
+  resetBackendUrl,
   runQiskitSimulation,
   saveBackendUrl,
+  type BackendConnectionStatus,
   type BackendHealthResponse,
   type BB84SimulationResponse,
 } from '../services/qiskitApi';
@@ -15,7 +18,9 @@ interface BackendDrawerProps {
   endpointUrl: string;
   onEndpointChange: (url: string) => void;
   backendHealth: BackendHealthResponse | null;
+  backendStatus: BackendConnectionStatus;
   onHealthUpdate: (health: BackendHealthResponse | null) => void;
+  onStatusUpdate: (status: BackendConnectionStatus) => void;
   onRunComplete: (run: BB84SimulationResponse) => void;
 }
 
@@ -25,12 +30,15 @@ export function BackendDrawer({
   endpointUrl,
   onEndpointChange,
   backendHealth,
+  backendStatus,
   onHealthUpdate,
+  onStatusUpdate,
   onRunComplete,
 }: BackendDrawerProps) {
   const [urlInput, setUrlInput] = useState(endpointUrl);
   const [checking, setChecking] = useState(false);
   const [simulating, setSimulating] = useState(false);
+  const [slowWakeup, setSlowWakeup] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
 
   const [numQubits, setNumQubits] = useState(32);
@@ -38,24 +46,42 @@ export function BackendDrawer({
   const [eveRate, setEveRate] = useState(1.0);
   const [noiseRate, setNoiseRate] = useState(0.0);
 
+  useEffect(() => {
+    setUrlInput(endpointUrl);
+  }, [endpointUrl, isOpen]);
+
+  useEffect(() => {
+    const isWaiting = checking || simulating || backendStatus === 'checking';
+    if (!isWaiting) {
+      setSlowWakeup(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlowWakeup(true), 3500);
+    return () => window.clearTimeout(timer);
+  }, [checking, simulating, backendStatus]);
+
   if (!isOpen) return null;
 
-  const handleTestConnection = async () => {
-    const saved = saveBackendUrl(urlInput);
+  const handleTestConnection = async (targetUrl?: string) => {
+    const saved = saveBackendUrl(targetUrl ?? urlInput);
+    setUrlInput(saved);
     onEndpointChange(saved);
     setChecking(true);
+    onStatusUpdate('checking');
     setFeedback(null);
     const result = await checkQiskitBackendHealth(saved);
     setChecking(false);
 
     if (result.ok && result.data) {
       onHealthUpdate(result.data);
+      onStatusUpdate('connected');
       setFeedback({
         type: 'ok',
         text: `Connected to ${result.data.service} (Qiskit ${result.data.qiskit_version}).`,
       });
     } else {
       onHealthUpdate(null);
+      onStatusUpdate('offline');
       setFeedback({
         type: 'error',
         text: result.error ?? 'Backend unavailable.',
@@ -63,8 +89,16 @@ export function BackendDrawer({
     }
   };
 
+  const handleResetDefault = () => {
+    const defaultUrl = resetBackendUrl();
+    setUrlInput(defaultUrl);
+    onEndpointChange(defaultUrl);
+    void handleTestConnection(defaultUrl);
+  };
+
   const handleRunBackendSimulation = async () => {
     const saved = saveBackendUrl(urlInput);
+    setUrlInput(saved);
     onEndpointChange(saved);
     setSimulating(true);
     setFeedback(null);
@@ -80,6 +114,14 @@ export function BackendDrawer({
     setSimulating(false);
 
     if (result.ok && result.data) {
+      onHealthUpdate((backendHealth ?? {
+        status: 'ok',
+        service: 'QUANTUMSHIELD Qiskit Backend',
+        qiskit_version: result.data.qiskit_version,
+        simulator: result.data.backend_name,
+        ready: true,
+      }));
+      onStatusUpdate('connected');
       onRunComplete(result.data);
       setFeedback({
         type: 'ok',
@@ -133,32 +175,58 @@ export function BackendDrawer({
             <p>
               QUANTUMSHIELD does not perform JavaScript quantum simulation or invent experimental results. Connect a genuine Python <span className="font-mono text-cyan-300">FastAPI + Qiskit</span> server below to execute real BB84 circuits.
             </p>
-            <div className="text-slate-400 font-mono">
-              State: {backendHealth ? `Connected · Qiskit ${backendHealth.qiskit_version}` : 'Disconnected · Viewing textbook reference data'}
+            <div className="text-slate-400 font-mono flex items-center gap-2">
+              {(checking || backendStatus === 'checking') && (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-300 shrink-0" />
+              )}
+              <span>
+                State:{' '}
+                {checking || backendStatus === 'checking'
+                  ? 'Connecting to Qiskit backend...'
+                  : backendHealth
+                    ? `Connected · Qiskit ${backendHealth.qiskit_version}`
+                    : 'Disconnected · Viewing textbook reference data'}
+              </span>
             </div>
+            {slowWakeup && (checking || simulating || backendStatus === 'checking') && (
+              <p className="text-[11px] text-amber-300 leading-relaxed">
+                The Render free-tier backend may be waking from sleep. First connection can take up to 50 seconds—please keep this tab open.
+              </p>
+            )}
           </div>
 
           {/* Endpoint Config */}
           <div className="space-y-3">
-            <label htmlFor="qiskit-endpoint" className="block text-xs font-medium text-slate-300">
-              Backend Base URL
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="qiskit-endpoint" className="block text-xs font-medium text-slate-300">
+                Backend Base URL
+              </label>
+              {urlInput.trim().replace(/\/+$/, '') !== DEFAULT_QISKIT_BACKEND_URL && (
+                <button
+                  type="button"
+                  onClick={handleResetDefault}
+                  className="text-[11px] text-cyan-300 hover:underline cursor-pointer"
+                >
+                  Reset to Render default
+                </button>
+              )}
+            </div>
             <div className="flex gap-2">
               <input
                 id="qiskit-endpoint"
                 type="url"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
-                placeholder="http://127.0.0.1:8000"
+                placeholder={DEFAULT_QISKIT_BACKEND_URL}
                 className="flex-1 px-3 py-2 text-xs font-mono bg-[#070B14] border border-[#1E2C47] rounded-lg text-slate-100 focus:outline-none focus:border-cyan-400"
               />
               <button
                 type="button"
-                onClick={handleTestConnection}
+                onClick={() => void handleTestConnection()}
                 disabled={checking}
                 className="px-4 py-2 text-xs font-medium rounded-lg bg-[#16233B] border border-[#2B3F63] text-slate-100 hover:bg-[#1D2E4D] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {checking ? 'Checking...' : 'Test Health'}
+                {checking ? 'Connecting...' : 'Test Health'}
               </button>
             </div>
           </div>
