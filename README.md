@@ -1,32 +1,85 @@
 # QUANTUMSHIELD
+
 ## BB84 Quantum Key Distribution Simulator
 
-**Developed by:** Sai Santhana Lakshmi S.
+**Developed by:** Sai Santhana Lakshmi S.  
+**Internship:** 1M1B Quantum Computing Virtual Internship
 
-### Project Overview
-QuantumShield is an educational quantum computing application that demonstrates the BB84 Quantum Key Distribution protocol and explains how quantum measurement can help detect eavesdropping during key exchange.
+🌐 **Live Demo:** https://quantum-shield-bb-84.vercel.app  
+💻 **GitHub Repository:** https://github.com/saisanthanalakshmi007/QuantumShield-BB84
 
-The project combines an interactive frontend with a Python FastAPI backend powered by IBM Qiskit and Qiskit Aer.
+---
 
-### Objectives
+## Project Overview
+
+QUANTUMSHIELD is an educational quantum computing application that demonstrates the **BB84 Quantum Key Distribution (QKD) protocol** and explores how quantum measurement disturbances can help detect eavesdropping during secure key exchange.
+
+The project combines an interactive React frontend with a Python FastAPI backend powered by IBM Qiskit and Qiskit Aer. It allows users to explore quantum state preparation, measurement bases, eavesdropping attacks, quantum circuits and Quantum Bit Error Rate (QBER).
+
+The application executes genuine BB84 quantum circuit simulations through a Python backend rather than presenting JavaScript-generated results as experimental quantum measurements.
+
+## Project Objectives
+
 - Understand the BB84 quantum key distribution protocol.
 - Demonstrate quantum bit preparation and measurement.
 - Explore the effects of Eve's intercept-resend attack.
-- Measure Quantum Bit Error Rate (QBER).
-- Study the relationship between interception rate and QBER.
+- Calculate and analyse Quantum Bit Error Rate (QBER).
+- Compare theoretical QBER expectations with simulated experimental results.
+- Understand how quantum measurement disturbances can reveal potential eavesdropping.
 
-### Technologies Used
+## Technologies Used
+
+### Frontend
+- React
+- TypeScript
+- Tailwind CSS
+- Vite
+
+### Backend
 - Python
-- IBM Qiskit
-- Qiskit Aer
 - FastAPI
 - Uvicorn
-- HTML, CSS and JavaScript-based frontend
+- IBM Qiskit
+- Qiskit Aer
+- Pydantic
 
-### BB84 Simulation
-The simulation explores five Eve interception rates:
+### Development and Deployment
+- Google Colab
+- GitHub
+- Vercel
 
-| Eve interception | Average QBER |
+## BB84 Protocol Implementation
+
+QUANTUMSHIELD demonstrates the main stages of the BB84 protocol:
+
+1. **Random Bit and Basis Generation:** Alice generates random classical bits and independently selects measurement bases.
+2. **Quantum State Preparation:** Alice prepares quantum states using the rectilinear (Z) and diagonal (X) bases.
+3. **Quantum Channel Transmission:** Prepared quantum states are transmitted through the simulated quantum channel.
+4. **Independent Basis Measurement:** Bob independently selects measurement bases and measures the received states.
+5. **Public Basis Sifting:** Alice and Bob compare their bases and retain positions where their bases match.
+6. **QBER Estimation and Security Decision:** They compare selected sifted bits to estimate the error rate and assess possible eavesdropping.
+
+## Eve Intercept-Resend Attack
+
+The application models an intercept-resend attack in which Eve intercepts quantum states, measures them using a randomly selected basis and sends newly prepared states to Bob.
+
+When Eve selects the wrong basis, her measurement can disturb the quantum state and introduce errors.
+
+For an ideal BB84 intercept-resend model, the expected QBER is approximately 25% under full interception.
+
+The theoretical relationship for an ideal noiseless channel is:
+
+**QBER = 0.25 × p_eve**
+
+where `p_eve` represents the fraction of intercepted quantum states.
+
+## Experimental Results
+
+The project includes 25 Qiskit simulation runs across five Eve interception settings, with five independent trials per setting and 256 input qubits per trial.
+
+### Average Experimental QBER
+
+| Eve Interception Rate | Average QBER |
 |---|---:|
 | 0% | 0.000% |
 | 25% | 6.982% |
@@ -34,43 +87,187 @@ The simulation explores five Eve interception rates:
 | 75% | 17.696% |
 | 100% | 23.962% |
 
-Each interception setting was evaluated across five independent simulation runs using 256 input qubits per run.
+The results show an increasing average QBER as Eve's interception rate increases.
 
-The full-interception theoretical QBER expectation is approximately 25%. Actual simulated results vary because quantum measurements are probabilistic.
+The theoretical full-interception expectation is approximately 25%. Small differences between measured and theoretical values occur because quantum measurements are probabilistic and the simulations use finite samples.
 
-### Project Structure
-- `bb84_qiskit_backend.py` – Python Qiskit backend
-- Frontend ZIP – Application source archive
-- `quantumshield_all_experiments.csv` – Individual experiment results
-- `quantumshield_average_results.csv` – Aggregated results
-- `quantumshield_average_qber.png` – Experimental QBER graph
+### Live Website Demonstrations
 
-### Running the Backend
+Two additional live backend demonstrations were successfully executed through the deployed application:
 
-Install dependencies:
+| Run ID | Qubits | Eve Interception | Measured QBER |
+|---|---:|---:|---:|
+| QS-48650482 | 32 | 100% | 14.29% |
+| QS-18CFF6FA | 32 | 0% | 0.00% |
+
+These individual demonstrations are separate from the 25-run experiment dataset above.
+
+## Key Features
+
+- Interactive BB84 protocol workflow.
+- Quantum computing fundamentals and explanations.
+- Alice's quantum state preparation.
+- Bob's quantum measurement and basis reconciliation.
+- Eve's intercept-resend attack demonstration.
+- Interactive quantum circuit visualization.
+- Theoretical measurement probability calculations.
+- QBER analysis dashboard.
+- Python Qiskit backend integration through FastAPI.
+- Live simulation execution and experiment history.
+- Experimental CSV datasets and QBER visualization.
+- Project documentation and Qiskit code reference.
+
+## Project Architecture
+
+The system follows a decoupled frontend-backend architecture.
+
+**1. React Frontend**
+- Displays educational content, interactive circuit diagrams and QBER visualizations.
+- Sends simulation requests to the backend through REST API endpoints.
+
+**2. FastAPI Backend**
+- Exposes API endpoints for health checks and BB84 simulations.
+- Validates incoming requests and returns simulation results.
+
+**3. Qiskit Simulation Engine**
+- Constructs and executes quantum circuits.
+- Models Alice's state preparation, Bob's measurement and Eve's intercept-resend attack.
+- Uses Qiskit AerSimulator to execute quantum circuit simulations.
+
+## Project Structure
+
+```text
+QuantumShield-BB84/
+│
+├── frontend/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   ├── data/
+│   │   ├── services/
+│   │   ├── App.tsx
+│   │   ├── index.css
+│   │   └── main.tsx
+│   ├── package.json
+│   ├── index.html
+│   └── vite.config.ts
+│
+├── bb84_qiskit_backend.py
+├── quantumshield_all_experiments.csv
+├── quantumshield_average_results.csv
+├── quantumshield_average_qber.png
+└── README.md
+```
+
+## Installation and Execution
+
+### Prerequisites
+
+- Python 3.10 or later
+- Node.js and npm
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/saisanthanalakshmi007/QuantumShield-BB84.git
+
+cd QuantumShield-BB84
+```
+
+### 2. Set Up the Python Backend
+
+Install the required dependencies:
 
 ```bash
 pip install fastapi uvicorn qiskit qiskit-aer pydantic
 ```
 
-Start the backend:
+Start the backend server:
 
 ```bash
 uvicorn bb84_qiskit_backend:app --reload --port 8000
 ```
 
-### Results and Impact
-QuantumShield illustrates how quantum measurement disturbances can reveal potential eavesdropping. It provides an interactive learning environment for understanding quantum communication and cybersecurity.
+The backend will be available at:
 
-### Limitations
-This is an educational simulator, not a production-ready quantum cryptographic communication system. Its results are based on simulated quantum circuits.
+```text
+http://127.0.0.1:8000
+```
 
-### Future Scope
+### 3. Set Up the Frontend
+
+Open a separate terminal and navigate to the frontend directory:
+
+```bash
+cd frontend
+```
+
+Install frontend dependencies:
+
+```bash
+npm install
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Open the local URL displayed by Vite in your browser.
+
+### 4. Connect the Backend
+
+Use the application's Backend API panel to configure the backend base URL and select **Test Health**.
+
+After a successful health check, BB84 simulation requests can be executed through the application.
+
+## Learning Outcomes
+
+Through this project, the following concepts are explored:
+
+- Qubits and quantum superposition.
+- Quantum measurement and state collapse.
+- Conjugate measurement bases.
+- Quantum state preparation and Hadamard gates.
+- No-Cloning Theorem.
+- Quantum key distribution.
+- Intercept-resend eavesdropping.
+- Quantum Bit Error Rate analysis.
+- Practical use of Qiskit and Qiskit Aer.
+
+## Limitations
+
+- QUANTUMSHIELD is an educational simulator, not a production-ready quantum cryptographic communication system.
+- Simulations are executed using Qiskit Aer rather than a physical quantum communication channel.
+- The current implementation focuses on the beginner-level BB84 intercept-resend model.
+- Theoretical security references do not independently establish the security of a real-world key exchange.
+- Advanced security procedures such as privacy amplification, finite-key analysis and comprehensive error correction are outside the current implementation scope.
+
+## Future Scope
+
 - Integration with real quantum hardware.
 - Additional quantum noise models.
+- Implementation of error correction and privacy amplification concepts.
 - Advanced quantum communication protocols.
 - Enhanced security analysis and visualization.
+- Expanded simulation experiments and performance analysis.
+
+## Academic References
+
+1. Bennett, C. H., & Brassard, G. (1984). *Quantum cryptography: Public key distribution and coin tossing.* Proceedings of IEEE International Conference on Computers, Systems and Signal Processing.
+
+2. Shor, P. W., & Preskill, J. (2000). *Simple proof of security of the BB84 quantum key distribution protocol.* Physical Review Letters, 85(2), 441.
+
+3. Nielsen, M. A., & Chuang, I. L. (2010). *Quantum Computation and Quantum Information.* Cambridge University Press.
+
+4. IBM Quantum Documentation – Qiskit and Qiskit Aer.
 
 ---
+
 **Project Author:** Sai Santhana Lakshmi S.  
+**Institution:** Easwari Engineering College  
 **Internship:** 1M1B Quantum Computing Virtual Internship
+
+*QUANTUMSHIELD – Exploring Quantum Computing for Secure Communication.*
