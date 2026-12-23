@@ -70,13 +70,17 @@ export interface ApiResult<T> {
   httpStatus?: number;
 }
 
-export const DEFAULT_QISKIT_BACKEND_URL = 'http://127.0.0.1:8000';
+export type BackendConnectionStatus = 'checking' | 'connected' | 'offline';
+
+export const DEFAULT_QISKIT_BACKEND_URL = 'https://quantumshield-backend-eu1t.onrender.com';
 const STORAGE_KEY = 'quantumshield_qiskit_endpoint';
 
 export function getSavedBackendUrl(): string {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    return saved && saved.trim().length > 0 ? saved.trim() : DEFAULT_QISKIT_BACKEND_URL;
+    return saved && saved.trim().length > 0
+      ? saved.trim().replace(/\/+$/, '')
+      : DEFAULT_QISKIT_BACKEND_URL;
   } catch {
     return DEFAULT_QISKIT_BACKEND_URL;
   }
@@ -85,6 +89,10 @@ export function getSavedBackendUrl(): string {
 export function saveBackendUrl(url: string): string {
   const normalized = url.trim().replace(/\/+$/, '');
   try {
+    if (!normalized) {
+      window.localStorage.removeItem(STORAGE_KEY);
+      return DEFAULT_QISKIT_BACKEND_URL;
+    }
     window.localStorage.setItem(STORAGE_KEY, normalized);
   } catch {
     // Ignore storage quota errors in restricted browsing contexts
@@ -92,9 +100,18 @@ export function saveBackendUrl(url: string): string {
   return normalized;
 }
 
+export function resetBackendUrl(): string {
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors in restricted browsing contexts
+  }
+  return DEFAULT_QISKIT_BACKEND_URL;
+}
+
 export async function checkQiskitBackendHealth(
   baseUrl: string,
-  timeoutMs = 3500
+  timeoutMs = 60000
 ): Promise<ApiResult<BackendHealthResponse>> {
   const normalized = baseUrl.trim().replace(/\/+$/, '');
   const controller = new AbortController();
@@ -123,12 +140,12 @@ export async function checkQiskitBackendHealth(
     if (err instanceof DOMException && err.name === 'AbortError') {
       return {
         ok: false,
-        error: `Connection timed out after ${timeoutMs}ms reaching ${normalized}/api/health.`,
+        error: `Connection timed out after ${Math.round(timeoutMs / 1000)}s reaching ${normalized}/api/health. The Render service may still be waking up—please retry shortly.`,
       };
     }
     return {
       ok: false,
-      error: `Unable to reach Python Qiskit backend at ${normalized}. Start the FastAPI server with CORS enabled to run real simulations.`,
+      error: `Unable to reach Python Qiskit backend at ${normalized}. If hosted on a free Render instance, wait a moment for it to wake up or verify CORS settings.`,
     };
   }
 }
@@ -136,7 +153,7 @@ export async function checkQiskitBackendHealth(
 export async function runQiskitSimulation(
   baseUrl: string,
   request: BB84SimulationRequest,
-  timeoutMs = 10000
+  timeoutMs = 60000
 ): Promise<ApiResult<BB84SimulationResponse>> {
   const normalized = baseUrl.trim().replace(/\/+$/, '');
   const controller = new AbortController();
@@ -176,7 +193,7 @@ export async function runQiskitSimulation(
     if (err instanceof DOMException && err.name === 'AbortError') {
       return {
         ok: false,
-        error: `Qiskit backend request timed out after ${timeoutMs}ms.`,
+        error: `Qiskit backend request timed out after ${Math.round(timeoutMs / 1000)}s. If the Render service was asleep, retry now that it is waking up.`,
       };
     }
     return {
