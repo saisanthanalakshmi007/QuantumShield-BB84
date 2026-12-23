@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Menu, X, Server } from 'lucide-react';
 import { ResilientImage } from './components/ResilientImage';
 import { AliceSection, BobSection, EveSection } from './components/ActorSections';
@@ -17,7 +17,9 @@ import {
 import { BackendDrawer } from './components/BackendDrawer';
 import { FUNDAMENTALS_CARDS } from './data/bb84ReferenceData';
 import {
+  checkQiskitBackendHealth,
   getSavedBackendUrl,
+  type BackendConnectionStatus,
   type BackendHealthResponse,
   type Basis,
   type BB84SimulationResponse,
@@ -72,7 +74,28 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [endpointUrl, setEndpointUrl] = useState<string>(() => getSavedBackendUrl());
   const [backendHealth, setBackendHealth] = useState<BackendHealthResponse | null>(null);
+  const [backendStatus, setBackendStatus] = useState<BackendConnectionStatus>('checking');
   const [liveRuns, setLiveRuns] = useState<BB84SimulationResponse[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setBackendStatus('checking');
+
+    void checkQiskitBackendHealth(getSavedBackendUrl()).then((result) => {
+      if (cancelled) return;
+      if (result.ok && result.data) {
+        setBackendHealth(result.data);
+        setBackendStatus('connected');
+      } else {
+        setBackendHealth(null);
+        setBackendStatus('offline');
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const currentIdx = SECTIONS.findIndex((s) => s.id === activeSection);
   const prevSection = currentIdx > 0 ? SECTIONS[currentIdx - 1] : null;
@@ -182,7 +205,11 @@ export default function App() {
             <div className="font-medium text-slate-300">Sai Santhana Lakshmi S.</div>
             <div>1M1B Quantum Computing Internship</div>
             <div className="pt-2 font-mono text-slate-500">
-              {backendHealth ? `Qiskit ${backendHealth.qiskit_version} Connected` : 'Qiskit Backend Offline'}
+              {backendStatus === 'checking'
+                ? 'Connecting Qiskit Backend...'
+                : backendHealth
+                  ? `Qiskit ${backendHealth.qiskit_version} Connected`
+                  : 'Qiskit Backend Offline'}
             </div>
           </div>
         </aside>
@@ -292,7 +319,11 @@ export default function App() {
                     {liveRuns.length > 0 ? `${liveRuns.length} Live Run${liveRuns.length > 1 ? 's' : ''}` : 'Textbook Reference'}
                   </div>
                   <div className="text-xs text-slate-500 mt-1">
-                    {backendHealth ? 'Connected to FastAPI backend' : 'Connect Python server for live runs'}
+                    {backendStatus === 'checking'
+                      ? 'Connecting to Qiskit backend...'
+                      : backendHealth
+                        ? 'Connected to FastAPI backend'
+                        : 'Connect Python server for live runs'}
                   </div>
                 </div>
               </div>
@@ -475,7 +506,9 @@ export default function App() {
         endpointUrl={endpointUrl}
         onEndpointChange={setEndpointUrl}
         backendHealth={backendHealth}
+        backendStatus={backendStatus}
         onHealthUpdate={setBackendHealth}
+        onStatusUpdate={setBackendStatus}
         onRunComplete={handleRunComplete}
       />
     </div>
